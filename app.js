@@ -640,7 +640,8 @@ function calculateRecord(record) {
 
     const firstTwoHours = Math.min(paidHours, 2);
     const thirdToEighth = Math.min(Math.max(paidHours - 2, 0), 6);
-    const ninthToTwelfth = Math.min(Math.max(paidHours - 8, 0), 4);
+    // 第 9 小時起全部計入（不設 12 小時上限，已出勤的時數都要算）。
+    const ninthToTwelfth = Math.max(paidHours - 8, 0);
 
     const hourlyRate = getHourlyRate(getMonthFromDate(record.date) || selectedMonth);
 
@@ -1060,7 +1061,7 @@ function recordItemHTML(record) {
             </div>
             <div class="item-foot">
                 <div class="tags">
-                    <span class="tag gold">計薪 ${numberText(r.paidHours, 1)} 小時</span>
+                    <span class="tag gold">計薪 ${numberText(r.paidHours, 1)} 小時</span>${record.dayType !== "weekday" && r.actualWorkMinutes > 720 ? '<span class="tag gold">超過單日 12 小時</span>' : ""}
                     ${r.earlyPaidHours > 0 ? `<span class="tag green">早上 ${numberText(r.earlyPaidHours, 1)} 小時</span>` : ""}
                 </div>
                 <div class="item-btns">
